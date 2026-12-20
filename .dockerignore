@@ -1,0 +1,16 @@
+.git
+.github
+.agents
+.codex
+node_modules
+coverage
+.nyc_output
+*.log
+.env
+.env.*
+!.env.example
+test
+tmp
+*.pdf
+Dockerfile*
+README.md

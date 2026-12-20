@@ -153,11 +153,59 @@ New deployments use Heroku-24, the Chrome for Testing buildpack, and the Node.js
 
 #### Docker
 
-BreezyPDF Lite's Dockerfile uses Node.js 26 and includes Chromium. Run the current checkout with Docker:
+BreezyPDF Lite's Dockerfile pins a Node.js 26 Alpine image by digest and installs the
+Chromium package from Alpine. The digest is intentionally immutable; refresh it when
+you choose to take a new Node.js, Alpine, or browser patch by running:
+
+```sh
+docker buildx imagetools inspect node:26-alpine
+docker run --rm node:26-alpine sh -c 'apk update && apk policy chromium'
+```
+
+Copy the multi-platform index digest into the `FROM` line and the current Chromium
+package version into `CHROMIUM_VERSION`, then rebuild and rerun the checks below from
+a clean checkout. The `.dockerignore` keeps dependencies, secrets, test output, and
+repository metadata out of the build context.
+
+Run the current checkout with Docker:
 
 ```sh
 docker build -t breezy-pdf-lite .
 docker run --rm -it -p 5002:5002 -e PORT=5002 -e PRIVATE_TOKEN=YOURSUPERSECRETTOKEN breezy-pdf-lite
+```
+
+Verify the image before deploying it:
+
+```sh
+docker run --rm breezy-pdf-lite node --version
+docker run --rm breezy-pdf-lite chromium --version
+docker run --rm -d --name breezy-pdf-lite-check -p 5002:5002 \
+  -e PORT=5002 -e PRIVATE_TOKEN=YOURSUPERSECRETTOKEN breezy-pdf-lite
+ready=false
+for attempt in $(seq 1 30); do
+  if curl --fail http://localhost:5002/health; then
+    ready=true
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" != true ]; then
+  docker logs breezy-pdf-lite-check
+  docker rm --force breezy-pdf-lite-check
+  exit 1
+fi
+curl --fail --request POST --header 'Authorization: Bearer YOURSUPERSECRETTOKEN' \
+  --header 'Content-Type: text/html' --data '<html><body>healthy</body></html>' \
+  http://localhost:5002/render/html --output healthy.pdf
+docker rm --force breezy-pdf-lite-check
+```
+
+Build from a clean checkout and use a production-only frozen install in the image:
+
+```sh
+git clone https://github.com/danielwestendorf/breezy-pdf-lite.git
+cd breezy-pdf-lite
+docker build --pull --tag breezy-pdf-lite .
 ```
 
 Use `danielwestendorf/breezy-pdf-lite:latest` as the image name to run the published image.
