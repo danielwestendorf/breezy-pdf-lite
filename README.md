@@ -28,7 +28,7 @@ All configuration for the rendering of your PDF can be configured by meta tags w
 
 | Tag name                    | Default Value      | Description                                                |
 | -------------               |:-------------:     | -----                                                      |
-| breezy-pdf-filename         | output.pdf         | Name of the pdf                                            |
+| breezy-pdf-filename         | `<uuid>.pdf`       | Name of the PDF. A random UUID is generated if omitted.     |
 | breezy-pdf-width            | 8.5                | PDF page width in inches                                   |
 | breezy-pdf-height           | 11                 | PDF page height in inches                                  |
 | breezy-pdf-cssPageSize      | false              | Use page size defined by CSS                               |
