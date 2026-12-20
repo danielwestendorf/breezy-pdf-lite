@@ -25,6 +25,7 @@ module.exports = {
     this.client.Page = {
       enable() {},
       getResourceTree: async () => ({ frameTree: { frame: { id: 'frame' } } }),
+      addScriptToEvaluateOnNewDocument() {},
       setDocumentContent() {},
       loadEventFired() {},
       printToPDF:      async () => pdf
@@ -201,6 +202,68 @@ module.exports = {
     this.post('x'.repeat(50 * 1024 * 1024 + 1)).then(response => {
       assert.equal(response.status, 413)
       assert.deepStrictEqual(this.closed, [])
+    }).then(() => done(), done)
+  },
+
+  callbackIsInstalledBeforePageScripts(done) {
+    let installed = false
+    let scriptRan = false
+
+    this.client.Page.addScriptToEvaluateOnNewDocument = async ({ source }) => {
+      assert(source.includes('ready ='))
+      installed = true
+    }
+    this.client.Page.setDocumentContent = async () => {
+      assert(installed)
+      scriptRan = true
+    }
+    this.client.Runtime.evaluate = async ({ expression }) => {
+      if (!scriptRan) return {}
+      assert(scriptRan)
+      assert(expression.includes('__breezyPdfCallbackCalled'))
+      return {}
+    }
+
+    this.post(`
+      <meta name="breezy-pdf-callback" content="ready">
+      <script>window.ready()</script>
+    `).then(response => {
+      assert.equal(response.status, 201, response.text)
+    }).then(() => done(), done)
+  },
+
+  callbackCanBeCalledAfterPageLoad(done) {
+    let callbackWaited = false
+
+    this.client.Page.addScriptToEvaluateOnNewDocument = async () => {}
+    this.client.Page.setDocumentContent = async () => {
+      setTimeout(() => { callbackWaited = true }, 5)
+    }
+    this.client.Runtime.evaluate = async ({ expression }) => {
+      if (!expression.includes('new Promise')) return {}
+      await new Promise(resolve => setTimeout(resolve, 10))
+      assert(callbackWaited)
+      return {}
+    }
+
+    this.post('<meta name="breezy-pdf-callback" content="ready">').then(response => {
+      assert.equal(response.status, 201)
+    }).then(() => done(), done)
+  },
+
+  callbackTimesOutWhenNeverCalled(done) {
+    this.client.Page.addScriptToEvaluateOnNewDocument = async () => {}
+    this.client.Runtime.evaluate = async ({ expression }) => {
+      if (!expression.includes('new Promise')) return {}
+      return {
+        exceptionDetails: {},
+        result:           { value: 'CompletionTrigger timed out.' }
+      }
+    }
+
+    this.post('<meta name="breezy-pdf-callback" content="ready">').then(response => {
+      assert.equal(response.status, 500)
+      assert.deepStrictEqual(this.closed, ['render-tab'])
     }).then(() => done(), done)
   },
 
