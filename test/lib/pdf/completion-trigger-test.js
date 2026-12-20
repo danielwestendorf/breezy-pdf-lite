@@ -1,4 +1,17 @@
 const assert = require('assert')
+const {JSDOM} = require('jsdom')
+
+function runTrigger(trigger, html, mutate) {
+  const dom = new JSDOM(html, {runScripts: 'outside-only'})
+  const runtime = {
+    evaluate: ({expression}) => dom.window.eval(expression)
+  }
+
+  const result = trigger.wait({Runtime: runtime})
+  mutate(dom.window.document)
+
+  return result.finally(() => dom.window.close())
+}
 
 module.exports = {
   beforeEach() {
@@ -20,14 +33,52 @@ module.exports = {
     },
 
     element() {
-      this.htmlPdf.CompletionTrigger.Element = this.Trigger
+      const trigger = new this.CompletionTrigger({
+        element: '#last-page > #last-element',
+        timeout: 100
+      }).build()
 
-      new this.CompletionTrigger({
-        element: 'div#foo',
+      assert.strictEqual(typeof trigger.init, 'function')
+
+      return runTrigger(trigger, '<div id="last-page"></div>', document => {
+        const child = document.createElement('div')
+        child.id = 'last-element'
+        document.getElementById('last-page').appendChild(child)
+      })
+    },
+
+    directInsertion() {
+      const trigger = new this.CompletionTrigger({
+        element: '#last-element',
+        timeout: 100
+      }).build()
+
+      return runTrigger(trigger, '', document => {
+        const child = document.createElement('div')
+        child.id = 'last-element'
+        document.body.appendChild(child)
+      })
+    },
+
+    existingElement() {
+      const trigger = new this.CompletionTrigger({
+        element: '#last-element',
+        timeout: 100
+      }).build()
+
+      return runTrigger(trigger, '<div id="last-element"></div>', () => {})
+    },
+
+    timeout() {
+      const trigger = new this.CompletionTrigger({
+        element: '#last-element',
         timeout: 1
       }).build()
 
-      td.verify(new this.Trigger('div#foo', 1))
+      return runTrigger(trigger, '', () => {}).then(
+        () => assert.fail('expected the element trigger to time out'),
+        error => assert.strictEqual(error, 'CompletionTrigger timed out.')
+      )
     },
 
     event() {
