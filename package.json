@@ -15,15 +15,12 @@
     "jsdom": "^22.1.0"
   },
   "devDependencies": {
-    "coveralls": "^3.1.0",
     "eslint": "^8.42.0",
     "eslint-config-standard": "^11.0.0",
     "eslint-plugin-import": "^2.27.5",
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.1.1",
     "eslint-plugin-standard": "^5.0.0",
-    "istanbul": "^0.4.5",
-    "node-fetch": "^3.3.1",
     "nyc": "^15.1.0",
     "teenytest": "^6.0.5",
     "testdouble": "^3.18.0"
