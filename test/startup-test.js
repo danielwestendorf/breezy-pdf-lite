@@ -48,7 +48,10 @@ module.exports = {
       assert.strictEqual(await request(port, 'GET', '/health'), 200)
       assert.strictEqual(await render(), 401)
       assert.strictEqual(await render({ Authorization: 'Bearer wrong' }), 401)
-      assert.strictEqual(await render({ Authorization: 'Bearer ' + server.token }), 201)
+      assert.strictEqual(await render({
+        Authorization:  'Bearer ' + server.token,
+        'Content-Type': 'text/html'
+      }), 201)
     } finally {
       listener.close()
     }

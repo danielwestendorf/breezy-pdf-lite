@@ -12,6 +12,7 @@ A quick to stand up HTML to PDF service powered by headless Google Chrome. Deplo
 This is done with a `POST` request the the web server. We'll use some example HTML for this example.
 ```sh
   curl -X POST -H 'Authorization: Bearer PRIVATE_TOKEN_DEFINED_IN_SERVER_ENVIRONMENT' \
+    -H 'Content-Type: text/html' \
     http://url-of-your-breezy-pdf-lite-server/render/html \
     -d "`curl https://raw.githubusercontent.com/danielwestendorf/breezy-pdf-lite/master/sample.html`" \
     -o example.pdf
