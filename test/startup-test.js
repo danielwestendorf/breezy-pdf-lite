@@ -4,6 +4,18 @@ const { callbackify } = require('util')
 const Server = require('../lib/server')
 const Render = require('../lib/render')
 
+function loadIndex(chrome, callback) {
+  const launcher = require('chrome-launcher')
+  td.when(launcher.launch(td.matchers.isA(Object))).thenDo((options) => {
+    callback(options)
+    return Promise.resolve(chrome)
+  })
+  td.replace(Server.prototype, 'start', td.func())
+  delete require.cache[require.resolve('../index')]
+  require('../index')
+  return new Promise(resolve => setImmediate(resolve))
+}
+
 function request(port, method, path, headers) {
   return new Promise((resolve, reject) => {
     const req = http.request({ host: '127.0.0.1', port, method, path, headers }, (res) => {
@@ -35,6 +47,30 @@ module.exports = {
     process.env.PRIVATE_TOKEN = '   '
     assert.throws(() => require('../index'), /PRIVATE_TOKEN/)
   },
+
+  discoversChromeAndStartsWithAnExistingSession: callbackify(async function() {
+    process.env.PRIVATE_TOKEN = server.token
+    const chrome = { port: 9222 }
+
+    await loadIndex(chrome, (options) => {
+      assert.strictEqual(options.chromePath, undefined)
+    })
+
+    td.verify(Server.prototype.start(), { times: 1 })
+  }),
+
+  usesConfiguredChromePath: callbackify(async function() {
+    process.env.PRIVATE_TOKEN = server.token
+    process.env.CHROME_PATH = '/custom/chrome'
+    const chromeProcess = { on: td.func() }
+    const chrome = { port: 9222, process: chromeProcess }
+
+    await loadIndex(chrome, (options) => {
+      assert.strictEqual(options.chromePath, '/custom/chrome')
+    })
+
+    td.verify(chromeProcess.on('close', td.matchers.isA(Function)))
+  }),
 
   configuredToken: callbackify(async function() {
     process.env.PRIVATE_TOKEN = server.token
