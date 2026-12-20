@@ -1,6 +1,8 @@
 name: Lint
 
-on: push
+on:
+  push:
+  pull_request:
 
 concurrency:
   group: lint-${{ github.ref }}
@@ -10,12 +12,14 @@ jobs:
   eslint:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
       with:
         node-version-file: package.json
+        cache: yarn
+        cache-dependency-path: yarn.lock
     - name: Install modules
       run: npm exec --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile
     - name: Run ESLint
-      run: npm exec -- eslint lib/* lib/pdf/* --ext .js
+      run: npm run lint
 
