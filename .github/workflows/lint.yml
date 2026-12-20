@@ -21,5 +21,5 @@ jobs:
     - name: Install modules
       run: npm exec --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile
     - name: Run ESLint
-      run: npm run lint
+      run: yarn lint
 
