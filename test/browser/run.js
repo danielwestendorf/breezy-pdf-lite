@@ -88,6 +88,7 @@ function fixture(name) {
 
 function assertPdf(response, text, profile) {
   assert.strictEqual(response.status, 201, response.body.toString().slice(0, 200))
+  assert.strictEqual(response.headers['content-type'], 'application/pdf')
   assert.strictEqual(response.body.subarray(0, 5).toString(), '%PDF-')
   const pdfPath = join(profile, 'response.pdf')
   writeFileSync(pdfPath, response.body)
@@ -148,10 +149,30 @@ async function run() {
       })
     }
 
-    await check('renders a PDF with the requested download filename', async () => {
+    await check('renders a PDF with a zero timer and the requested download filename', async () => {
+      // The render deadline is shorter than the default five-second timer.
       const response = await post(fixture('render'))
       assertPdf(response, 'Chrome-generated PDF', profile)
       assert.strictEqual(response.headers['content-disposition'], 'attachment; filename="browser-test.pdf"')
+    })
+
+    const renderWithFilename = name => post(fixture('render').toString('utf8')
+      .replace('content="browser-test"', `content="${name}"`))
+
+    await check('preserves a dotted PDF filename', async () => {
+      const response = await renderWithFilename('report.v2.pdf')
+      assertPdf(response, 'Chrome-generated PDF', profile)
+      assert.strictEqual(response.headers['content-disposition'], 'attachment; filename="report.v2.pdf"')
+    })
+
+    await check('encodes a Unicode PDF filename', async () => {
+      const response = await renderWithFilename('請求書.pdf')
+      assertPdf(response, 'Chrome-generated PDF', profile)
+      const disposition = response.headers['content-disposition']
+      assert.match(disposition, /^attachment;/)
+      const extended = /;\s*filename\*=UTF-8''([^;]+)/i.exec(disposition)
+      assert(extended, 'Expected a UTF-8 filename in Content-Disposition')
+      assert.strictEqual(decodeURIComponent(extended[1]), '請求書.pdf')
     })
 
     await check('rejects missing and incorrect credentials', async () => {
