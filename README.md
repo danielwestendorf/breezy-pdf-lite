@@ -181,4 +181,14 @@ Set `DEBUG` Config var to `breezy-pdf-lite:*` to get debugged output.
 
 ### Run Tests
 
-Use Node.js 26.x LTS and Yarn Classic 1.22.22. Run `yarn install --frozen-lockfile` to install development dependencies, then run `npm test`.
+Use Node.js 26.x LTS and Yarn Classic 1.22.22. Run `yarn install --frozen-lockfile`
+to install development dependencies. `npm test` runs the unit suite without Chrome.
+
+`npm run test:browser` runs the browser suite with Google Chrome and Poppler's
+`pdftotext` on macOS or Linux. Install Poppler with `brew install poppler` on macOS
+or `sudo apt-get install poppler-utils` on Ubuntu. The suite discovers Chrome
+automatically or uses the executable specified by `CHROME_PATH`. It starts
+Chrome with a temporary profile and a loopback server on ephemeral ports.
+
+On a clean production-only install, run `node test/production-smoke.js` to verify
+that the server loads and generates a fallback PDF filename.

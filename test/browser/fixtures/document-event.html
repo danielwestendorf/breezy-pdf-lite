@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="breezy-pdf-event" content="ready">
+<meta name="breezy-pdf-timeout" content="3000">
+<p id="status"></p>
+<script>
+  // Reissue the event so the test does not depend on when Chrome starts waiting.
+  setInterval(() => {
+    document.getElementById('status').textContent = 'Document event completed'
+    document.dispatchEvent(new Event('ready'))
+  }, 50)
+</script>

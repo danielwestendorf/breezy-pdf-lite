@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="breezy-pdf-event" content="ready">
+<meta name="breezy-pdf-element" content="#status">
+<meta name="breezy-pdf-timeout" content="3000">
+<p id="status"></p>
+<script>
+  const status = document.querySelector('#status')
+  setInterval(() => {
+    status.textContent = 'Element event completed'
+    status.dispatchEvent(new Event('ready'))
+  }, 50)
+</script>

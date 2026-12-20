@@ -18,6 +18,12 @@ jobs:
         run: npm exec --yes --package=yarn@1.22.22 -- yarn install --production=true --frozen-lockfile
       - name: Load the server and generate a fallback filename
         run: node test/production-smoke.js
+      - name: Install PDF text extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Test rendering with Chrome
+        run: npm run test:browser
 
   test:
     runs-on: ubuntu-latest
