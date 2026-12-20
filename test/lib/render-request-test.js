@@ -158,6 +158,7 @@ module.exports = {
   returnsPdfAndClosesTab(done) {
     this.post('<meta name="breezy-pdf-timer" content="1">').then(response => {
       assert.equal(response.status, 201)
+      assert.equal(response.headers['content-type'], 'application/pdf')
       assert.equal(response.text, '%PDF')
       assert.deepStrictEqual(this.closed, ['render-tab'])
     }).then(() => done(), done)
@@ -190,6 +191,7 @@ module.exports = {
   rejectsMissingContentType(done) {
     this.post(ready, '').then(response => {
       assert.equal(response.status, 415)
+      assert.equal(response.text, 'HTML must be submitted with a Content-Type header')
       assert.deepStrictEqual(this.closed, [])
     }).then(() => done(), done)
   },
