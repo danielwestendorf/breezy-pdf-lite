@@ -158,6 +158,7 @@ module.exports = {
   returnsPdfAndClosesTab(done) {
     this.post('<meta name="breezy-pdf-timer" content="1">').then(response => {
       assert.equal(response.status, 201)
+      assert.equal(response.headers['content-type'], 'application/pdf')
       assert.equal(response.text, '%PDF')
       assert.deepStrictEqual(this.closed, ['render-tab'])
     }).then(() => done(), done)
@@ -165,9 +166,9 @@ module.exports = {
 
   encodesFilenamesInContentDisposition(done) {
     const filenames = [
-      ['report.v2.pdf', 'filename="report.v2.pdf"'],
+      ['report.v2.pdf', 'filename=report.v2.pdf'],
       ['請求書.pdf', "filename*=UTF-8''%E8%AB%8B%E6%B1%82%E6%9B%B8.pdf"],
-      ['report', 'filename="report.pdf"']
+      ['report', 'filename=report.pdf']
     ]
 
     Promise.all(filenames.map(([filename, expectedHeader]) => {
@@ -190,6 +191,7 @@ module.exports = {
   rejectsMissingContentType(done) {
     this.post(ready, '').then(response => {
       assert.equal(response.status, 415)
+      assert.equal(response.text, 'HTML must be submitted with a Content-Type header')
       assert.deepStrictEqual(this.closed, [])
     }).then(() => done(), done)
   },
