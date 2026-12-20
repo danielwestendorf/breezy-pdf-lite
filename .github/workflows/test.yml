@@ -7,6 +7,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 16.14.2
+      - name: Install production dependencies
+        run: yarn install --production=true --frozen-lockfile
+      - name: Load the server and generate a fallback filename
+        run: node test/production-smoke.js
+
   test:
     runs-on: ubuntu-latest
     steps:
