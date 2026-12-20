@@ -1,13 +1,13 @@
 const assert = require('assert')
-const {JSDOM} = require('jsdom')
+const { JSDOM } = require('jsdom')
 
 function runTrigger(trigger, html, mutate) {
-  const dom = new JSDOM(html, {runScripts: 'outside-only'})
+  const dom = new JSDOM(html, { runScripts: 'outside-only' })
   const runtime = {
-    evaluate: ({expression}) => dom.window.eval(expression)
+    evaluate: ({ expression }) => dom.window.eval(expression)
   }
 
-  const result = trigger.wait({Runtime: runtime})
+  const result = trigger.wait({ Runtime: runtime })
   mutate(dom.window.document)
 
   return result.finally(() => dom.window.close())

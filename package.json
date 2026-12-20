@@ -18,9 +18,9 @@
     "jsdom": "^22.1.0"
   },
   "devDependencies": {
-    "eslint": "^8.42.0",
-    "eslint-config-standard": "^11.0.0",
-    "eslint-plugin-import": "^2.27.5",
+    "eslint": "^8.49.0",
+    "eslint-config-standard": "^15.0.1",
+    "eslint-plugin-import": "^2.28.1",
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.1.1",
     "eslint-plugin-standard": "^5.0.0",
@@ -31,8 +31,8 @@
   "scripts": {
     "test": "teenytest 'test/**/*-test.js' --helper test/helper.js",
     "test:browser": "node test/browser/run.js",
-    "lint": "./node_modules/.bin/eslint lib/* test/* *.js",
-    "testncov": "nyc --reporter=lcov --reporter=text teenytest 'test/**/*-test.js' --helper test/helper.js && ./node_modules/.bin/eslint *.js, **/**.js"
+    "lint": "eslint .",
+    "coverage": "nyc --reporter=lcov --reporter=text npm test"
   },
   "teenytest": {
     "timeout": 10000
