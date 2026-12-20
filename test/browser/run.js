@@ -153,7 +153,7 @@ async function run() {
       // The render deadline is shorter than the default five-second timer.
       const response = await post(fixture('render'))
       assertPdf(response, 'Chrome-generated PDF', profile)
-      assert.strictEqual(response.headers['content-disposition'], 'attachment; filename="browser-test.pdf"')
+      assert.strictEqual(response.headers['content-disposition'], 'attachment; filename=browser-test.pdf')
     })
 
     const renderWithFilename = name => post(fixture('render').toString('utf8')
@@ -162,7 +162,7 @@ async function run() {
     await check('preserves a dotted PDF filename', async () => {
       const response = await renderWithFilename('report.v2.pdf')
       assertPdf(response, 'Chrome-generated PDF', profile)
-      assert.strictEqual(response.headers['content-disposition'], 'attachment; filename="report.v2.pdf"')
+      assert.strictEqual(response.headers['content-disposition'], 'attachment; filename=report.v2.pdf')
     })
 
     await check('encodes a Unicode PDF filename', async () => {

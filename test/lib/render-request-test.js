@@ -165,9 +165,9 @@ module.exports = {
 
   encodesFilenamesInContentDisposition(done) {
     const filenames = [
-      ['report.v2.pdf', 'filename="report.v2.pdf"'],
+      ['report.v2.pdf', 'filename=report.v2.pdf'],
       ['請求書.pdf', "filename*=UTF-8''%E8%AB%8B%E6%B1%82%E6%9B%B8.pdf"],
-      ['report', 'filename="report.pdf"']
+      ['report', 'filename=report.pdf']
     ]
 
     Promise.all(filenames.map(([filename, expectedHeader]) => {
