@@ -41,6 +41,7 @@ All configuration for the rendering of your PDF can be configured by meta tags w
 | breezy-pdf-landscape        | false              | Print in landscape mode                                    |
 | breezy-pdf-scale            | 1                  | Scale the viewport before converting to pdf                |
 | breezy-pdf-displayBackground| false              | Render the background in the HTML is included in the PDF   |
+| breezy-pdf-remove           |                  | CSS selector for content to remove before rendering        |
 
 View the all the configuration options and their documentation [here](https://docs.breezypdf.com/metadata).
 
