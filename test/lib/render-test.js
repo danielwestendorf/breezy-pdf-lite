@@ -26,6 +26,28 @@ module.exports = {
     assert.equal('ready', new Render(htmlString).meta().callback)
   },
 
+  removesContentBeforeRendering() {
+    const render = new Render(`
+      <meta name="breezy-pdf-remove" content=".remove-me">
+      <p class="keep-me">Keep me</p>
+      <p class="remove-me">Remove me</p>
+    `)
+
+    render.meta()
+
+    assert(render.htmlString.includes('Keep me'))
+    assert(!render.htmlString.includes('Remove me'))
+  },
+
+  preservesUrlInputs() {
+    const html = 'data:text/html,<p>Hello</p>'
+    const render = new Render(html)
+
+    render.meta()
+
+    assert.equal(html, render.htmlString)
+  },
+
   printOptions() {
     assert.equal(10, new Render(htmlString).printOptions().paperWidth)
   },
