@@ -1,4 +1,5 @@
 node_modules/
+evaluation/artifacts/
 coverage/
 .envrc
 .nyc*
