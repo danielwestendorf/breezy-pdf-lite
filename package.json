@@ -5,6 +5,10 @@
   "main": "index.js",
   "author": "Daniel Westendorf",
   "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": "26.x",
+    "yarn": "1.22.22"
+  },
   "dependencies": {
     "chrome-launcher": "^0.15.2",
     "chrome-remote-interface": "^0.32.1",

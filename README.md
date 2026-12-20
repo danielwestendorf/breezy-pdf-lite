@@ -138,6 +138,8 @@ The predefined amount of time to wait before the document is rendered to PDF. Ti
 
 The one-click Heroku deployment generates a `PRIVATE_TOKEN` using `app.json`. Copy it from the app's Config Vars for use in your client.
 
+New deployments use Heroku-24, the Chrome for Testing buildpack, and the Node.js 26.x and Yarn Classic versions declared in `package.json`. For an existing Cedar app, set the stack to `heroku-24`, replace the deprecated Google Chrome buildpack with `heroku-community/chrome-for-testing` before `heroku/nodejs`, and set `CHROME_PATH=chrome` before deploying.
+
 ### Clients
 
 - [Ruby/Rack/Rails](https://github.com/danielwestendorf/breezy_pdf_lite-ruby)
@@ -151,14 +153,21 @@ The one-click Heroku deployment generates a `PRIVATE_TOKEN` using `app.json`. Co
 
 #### Docker
 
-`docker run -it -p 5002:5002 -e "DEBUG=breezy-pdf-lite:*" -e "PORT=5002" -e "PRIVATE_TOKEN=YOURSUPERSECRETTOKEN" danielwestendorf/breezy-pdf-lite:latest`
+BreezyPDF Lite's Dockerfile uses Node.js 26 and includes Chromium. Run the current checkout with Docker:
+
+```sh
+docker build -t breezy-pdf-lite .
+docker run --rm -it -p 5002:5002 -e PORT=5002 -e PRIVATE_TOKEN=YOURSUPERSECRETTOKEN breezy-pdf-lite
+```
+
+Use `danielwestendorf/breezy-pdf-lite:latest` as the image name to run the published image.
 
 #### Non-Heroku
 
-1. Install node & yarn
-2. `yarn install`
+1. Install Node.js 26.x LTS, Yarn Classic 1.22.22 (`npm install --global yarn@1.22.22`), and Chrome or Chromium.
+2. Run `yarn install --production=true --frozen-lockfile`.
 3. Set `PRIVATE_TOKEN` to a secret, for example with `export PRIVATE_TOKEN="$(openssl rand -hex 32)"`.
-4. Start the web process `node index.js`
+4. Start the web process with `node index.js`. Set `CHROME_PATH` to the browser executable if it is installed in a location the launcher does not discover.
 
 ### Configuration
 Standalone and Docker deployments must supply their own `PRIVATE_TOKEN`. The server refuses to start if the token is missing, empty, or contains only whitespace.
@@ -172,6 +181,4 @@ Set `DEBUG` Config var to `breezy-pdf-lite:*` to get debugged output.
 
 ### Run Tests
 
-`$ /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --interpreter none --headless   --disable-gpu   --disable-translate   --disable-extensions   --disable-background-networking   --safebrowsing-disable-auto-update   --disable-sync   --metrics-recording-only   --disable-default-apps   --no-first-run   --mute-audio   --hide-scrollbars   --remote-debugging-port=9222`
-
-`$ npm test`
+Use Node.js 26.x LTS and Yarn Classic 1.22.22. Run `yarn install --frozen-lockfile` to install development dependencies, then run `npm test`.

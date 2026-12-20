@@ -10,7 +10,7 @@
   ],
   "scripts": {
   },
-  "stack": "heroku-18",
+  "stack": "heroku-24",
   "repository": "https://github.com/danielwestendorf/breezy-pdf-lite",
   "env": {
     "PRIVATE_TOKEN": {
@@ -20,17 +20,20 @@
     "NODE_ENV": {
       "description": "node env",
       "value": "production"
+    },
+    "CHROME_PATH": {
+      "description": "Chrome for Testing executable on PATH.",
+      "value": "chrome"
     }
   },
   "addons": [
   ],
-  "image": "heroku/nodejs",
   "buildpacks": [
     {
-      "url": "https://github.com/heroku/heroku-buildpack-google-chrome"
+      "url": "heroku-community/chrome-for-testing"
     },
     {
-      "url": "https://github.com/heroku/heroku-buildpack-nodejs"
+      "url": "heroku/nodejs"
     }
   ]
 }
