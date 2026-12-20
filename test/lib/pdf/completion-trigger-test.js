@@ -1,3 +1,5 @@
+const assert = require('assert')
+
 module.exports = {
   beforeEach() {
     this.htmlPdf           = td.replace('html-pdf-chrome')
@@ -38,6 +40,20 @@ module.exports = {
       }).build()
 
       td.verify(new this.Trigger('foo', 'body', 1))
+    },
+
+    documentEvent() {
+      let evaluation
+      const Runtime = { evaluate(value) { evaluation = value } }
+      const trigger = new this.CompletionTrigger({
+        event:   'foo',
+        timeout: 1
+      }).build()
+
+      trigger.wait({ Runtime })
+
+      assert.strictEqual(evaluation.awaitPromise, true)
+      assert.match(evaluation.expression, /document\.addEventListener\("foo"/)
     },
 
     variable() {
