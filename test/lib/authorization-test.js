@@ -1,4 +1,5 @@
 const Authorization = require('../../lib/authorization')
+const assert = require('assert')
 
 module.exports = {
   beforeEach() {
@@ -11,7 +12,7 @@ module.exports = {
   },
 
   validToken() {
-    td.when(this.req.get('Authorization')).thenReturn(server.token)
+    td.when(this.req.get('Authorization')).thenReturn(`Bearer ${server.token}`)
     this.authorize(this.req, this.res, this.next)
 
     td.verify(this.next())
@@ -27,8 +28,8 @@ module.exports = {
   },
 
   noToken() {
-    const authorize = Authorization({ privateToken: 'undefined' })
-    authorize(this.req, this.res, this.next)
+    td.when(this.req.get('Authorization')).thenReturn(undefined)
+    this.authorize(this.req, this.res, this.next)
 
     td.verify(this.res.send('Invalid Private Token'))
     td.verify(this.next(), { times: 0 })
@@ -40,5 +41,12 @@ module.exports = {
 
     td.verify(this.res.send('Invalid Private Token'))
     td.verify(this.next(), { times: 0 })
+  },
+
+  unconfiguredPolicy() {
+    assert.throws(
+      () => Authorization({ privateToken: undefined }),
+      /PRIVATE_TOKEN must be set to a non-blank secret/
+    )
   }
 }
