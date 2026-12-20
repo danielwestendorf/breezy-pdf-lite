@@ -136,7 +136,7 @@ The predefined amount of time to wait before the document is rendered to PDF. Ti
 #### Heroku
 [![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
 
-The one-click Heroku deployment generates a `PRIVATE_TOKEN` using `app.json`. Copy it from the app's Config Vars for use in your client.
+Click the **Deploy to Heroku** button above to create a new app from `app.json`. Heroku generates the private `PRIVATE_TOKEN` automatically; copy it from the app's Config Vars for use in your client. The app listens on Heroku's dynamically assigned `PORT`, so do not set a fixed port.
 
 New deployments use Heroku-24, the Chrome for Testing buildpack, and the Node.js 26.x and Yarn Classic versions declared in `package.json`. For an existing Cedar app, set the stack to `heroku-24`, replace the deprecated Google Chrome buildpack with `heroku-community/chrome-for-testing` before `heroku/nodejs`, and set `CHROME_PATH=chrome` before deploying.
 
