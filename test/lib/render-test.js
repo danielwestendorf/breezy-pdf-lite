@@ -53,7 +53,7 @@ module.exports = {
   },
 
   toPdf() {
-    td.when(this.chrome.withTab(100, td.matchers.isA(Function))).thenReturn(true)
+    td.when(this.chrome.withTab({ timeout: 100 }, td.matchers.isA(Function))).thenReturn(true)
     assert.equal(true, new Render(htmlString, { timeout: 100 }).toPdf())
   },
 
