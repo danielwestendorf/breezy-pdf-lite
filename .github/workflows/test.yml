@@ -1,6 +1,8 @@
 name: Test
 
-on: push
+on:
+  push:
+  pull_request:
 
 concurrency:
   group: test-${{ github.ref }}
@@ -10,10 +12,12 @@ jobs:
   production:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: package.json
+          cache: yarn
+          cache-dependency-path: yarn.lock
       - name: Install production dependencies
         run: npm exec --yes --package=yarn@1.22.22 -- yarn install --production=true --frozen-lockfile
       - name: Load the server and generate a fallback filename
@@ -28,10 +32,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: package.json
+          cache: yarn
+          cache-dependency-path: yarn.lock
       - name: Install dependencies
         run: npm exec --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile
       - name: Test
