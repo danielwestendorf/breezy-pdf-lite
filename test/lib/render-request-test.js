@@ -159,6 +159,9 @@ module.exports = {
     this.post('<meta name="breezy-pdf-timer" content="1">').then(response => {
       assert.equal(response.status, 201)
       assert.equal(response.text, '%PDF')
+      assert.equal(response.headers['content-type'], 'application/pdf')
+      assert.match(response.headers['content-disposition'], /^attachment; filename="[^"]+\.pdf"$/)
+      assert.match(response.text, /^%PDF/)
       assert.deepStrictEqual(this.closed, ['render-tab'])
     }).then(() => done(), done)
   },
