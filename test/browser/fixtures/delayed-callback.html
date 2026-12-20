@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="breezy-pdf-callback" content="ready">
+<meta name="breezy-pdf-timeout" content="3000">
+<p id="status"></p>
+<script>
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      window.ready()
+      document.querySelector('#status').textContent = 'Delayed callback completed'
+    }, 500)
+  }, { once: true })
+</script>
