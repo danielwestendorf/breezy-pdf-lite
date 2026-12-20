@@ -1,9 +1,10 @@
-global.td = require('testdouble')
-
-global.server = {
-  port:  9890,
-  token: 'apisecret1234'
-}
+Object.assign(global, {
+  td:     require('testdouble'),
+  server: {
+    port:  9890,
+    token: 'apisecret1234'
+  }
+})
 
 module.exports = {
   beforeEach: function() {
