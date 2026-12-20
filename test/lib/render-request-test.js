@@ -52,9 +52,10 @@ module.exports = {
       next()
     })
     this.listener = server.start()
-    this.post = body => new Promise((resolve, reject) => {
+    this.post = (body, contentType = 'text/html') => new Promise((resolve, reject) => {
       const url = `http://127.0.0.1:${this.listener.address().port}/render/html`
-      const headers = { 'Content-Type': 'text/html', Authorization: 'Bearer test-token' }
+      const headers = { Authorization: 'Bearer test-token' }
+      if (contentType !== undefined) headers['Content-Type'] = contentType
       const request = http.request(url, { method: 'POST', headers }, res => {
         let text = ''
         res.on('data', chunk => { text += chunk })
@@ -159,6 +160,28 @@ module.exports = {
       assert.equal(response.status, 201)
       assert.equal(response.text, '%PDF')
       assert.deepStrictEqual(this.closed, ['render-tab'])
+    }).then(() => done(), done)
+  },
+
+  acceptsSupportedContentTypes(done) {
+    Promise.all(['text/html', 'text/plain', 'application/x-www-form-urlencoded'].map(contentType => {
+      return this.post(ready, contentType).then(response => {
+        assert.equal(response.status, 201)
+      })
+    })).then(() => done(), done)
+  },
+
+  rejectsMissingContentType(done) {
+    this.post(ready, '').then(response => {
+      assert.equal(response.status, 415)
+      assert.deepStrictEqual(this.closed, [])
+    }).then(() => done(), done)
+  },
+
+  rejectsOversizedBody(done) {
+    this.post('x'.repeat(50 * 1024 * 1024 + 1)).then(response => {
+      assert.equal(response.status, 413)
+      assert.deepStrictEqual(this.closed, [])
     }).then(() => done(), done)
   },
 
