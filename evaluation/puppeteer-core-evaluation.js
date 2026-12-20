@@ -130,7 +130,6 @@ async function render (browser, html, options, trigger) {
   let deadlineTimer
   const deadlineError = new Error(`Render deadline exceeded after ${options.deadlineMs}ms`)
   const deadline = options.deadlineMs && new Promise((resolve, reject) => {
-    void resolve
     deadlineTimer = setTimeout(async () => {
       options.deadlineState.triggered = true
       if (page) {
@@ -139,6 +138,7 @@ async function render (browser, html, options, trigger) {
       }
       reject(deadlineError)
     }, options.deadlineMs)
+    return resolve
   })
   const work = (async () => {
     page = await browser.newPage()
