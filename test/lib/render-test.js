@@ -16,8 +16,7 @@ let htmlString = `
 
 module.exports = {
   beforeEach() {
-    this.htmlPdf = td.replace('html-pdf-chrome')
-    this.htmlPdf.CompletionTrigger.Callback = td.constructor()
+    this.chrome = td.replace('../../lib/pdf/chrome')
 
     Render = require('../../lib/render')
   },
@@ -32,8 +31,8 @@ module.exports = {
   },
 
   toPdf() {
-    td.when(this.htmlPdf.create(htmlString, td.matchers.isA(Object))).thenReturn(true)
-    assert.equal(true, new Render(htmlString).toPdf())
+    td.when(this.chrome.withTab(100, td.matchers.isA(Function))).thenReturn(true)
+    assert.equal(true, new Render(htmlString, { timeout: 100 }).toPdf())
   },
 
   filename: {

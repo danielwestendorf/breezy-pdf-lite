@@ -19,6 +19,8 @@ This is done with a `POST` request the the web server. We'll use some example HT
 
 This will create the PDF in the current directory by the name of `example.pdf`.
 
+The server allows four minutes for the entire render, including page loading, completion triggers, and PDF generation. If the deadline expires, the server closes the render's Chrome tab and returns HTTP 504. The `breezy-pdf-timeout` and `breezy-pdf-timer` tags cannot extend this deadline.
+
 ##### 2. Configure with `meta` tags (optional)
 All configuration for the rendering of your PDF can be configured by meta tags within the HTML you submit. Simply insert the needed meta tag into the head or body of the HTML.
 
