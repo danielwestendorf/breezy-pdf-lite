@@ -1,10 +1,7 @@
 const ChromeLauncher = require('chrome-launcher')
 const Server         = require('./lib/server')
 
-const webServer = new Server({
-  port:         process.env.PORT || 5001,
-  privateToken: process.env.PRIVATE_TOKEN
-})
+const webServer = new Server()
 
 console.log('Starting Google Chrome')
 

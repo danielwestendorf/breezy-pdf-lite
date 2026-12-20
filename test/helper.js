@@ -1,6 +1,3 @@
-/* global td:true */
-/* global server:true */
-
 global.td = require('testdouble')
 
 global.server = {
