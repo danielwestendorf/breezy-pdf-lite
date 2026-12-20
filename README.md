@@ -132,7 +132,7 @@ The predefined amount of time to wait before the document is rendered to PDF. Ti
 #### Heroku
 [![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
 
-1. Deploy to Heroku with one-click.
+The one-click Heroku deployment generates a `PRIVATE_TOKEN` using `app.json`. Copy it from the app's Config Vars for use in your client.
 
 ### Clients
 
@@ -153,17 +153,15 @@ The predefined amount of time to wait before the document is rendered to PDF. Ti
 
 1. Install node & yarn
 2. `yarn install`
-4. Set the Environment variables specified below
-5. Start the web process `node index.js`
+3. Set `PRIVATE_TOKEN` to a secret, for example with `export PRIVATE_TOKEN="$(openssl rand -hex 32)"`.
+4. Start the web process `node index.js`
 
 ### Configuration
-Set the Environment/Heroku Config Vars
+Standalone and Docker deployments must supply their own `PRIVATE_TOKEN`. The server refuses to start if the token is missing, empty, or contains only whitespace.
 
 | ENV Variable               | Default Value      | Description                                                |
 | -------------              |:-------------:     | -----                                                      |
-| PRIVATE_TOKEN              | generated secret   | A private key for accessing the API.                       |
-
-
+| PRIVATE_TOKEN              | None (required)    | Send `Authorization: Bearer <PRIVATE_TOKEN>` with each request to `POST /render/html`. The `GET /health` endpoint is public. |
 
 Set `DEBUG` Config var to `breezy-pdf-lite:*` to get debugged output.
 

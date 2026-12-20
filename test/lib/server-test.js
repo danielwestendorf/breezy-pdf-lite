@@ -2,7 +2,7 @@ const Server        = require('../../lib/server')
 
 module.exports = {
   beforeEach() {
-    this.server = new Server()
+    this.server = new Server({ port: 5001, privateToken: server.token })
     this.server.app = td.constructor(this.server.app)
   },
 
