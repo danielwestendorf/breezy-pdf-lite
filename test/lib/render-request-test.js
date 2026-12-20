@@ -59,7 +59,7 @@ module.exports = {
       const request = http.request(url, { method: 'POST', headers }, res => {
         let text = ''
         res.on('data', chunk => { text += chunk })
-        res.on('end', () => resolve({ status: res.statusCode, text }))
+        res.on('end', () => resolve({ status: res.statusCode, text, headers: res.headers }))
       })
       request.on('error', reject)
       request.end(body)
@@ -161,6 +161,22 @@ module.exports = {
       assert.equal(response.text, '%PDF')
       assert.deepStrictEqual(this.closed, ['render-tab'])
     }).then(() => done(), done)
+  },
+
+  encodesFilenamesInContentDisposition(done) {
+    const filenames = [
+      ['report.v2.pdf', 'filename="report.v2.pdf"'],
+      ['請求書.pdf', "filename*=UTF-8''%E8%AB%8B%E6%B1%82%E6%9B%B8.pdf"],
+      ['report', 'filename="report.pdf"']
+    ]
+
+    Promise.all(filenames.map(([filename, expectedHeader]) => {
+      return this.post(`<meta name="breezy-pdf-filename" content="${filename}"><meta name="breezy-pdf-timer" content="1">`).then(response => {
+        assert.equal(response.status, 201)
+        assert.match(response.headers['content-disposition'], /^attachment;/)
+        assert(response.headers['content-disposition'].includes(expectedHeader))
+      })
+    })).then(() => done(), done)
   },
 
   acceptsSupportedContentTypes(done) {

@@ -78,6 +78,14 @@ module.exports = {
       `.trim()
 
       assert.equal('fancyfilename.pdf', new Render(htmlString).filename())
+    },
+
+    preservesPeriods() {
+      htmlString = `
+        <meta name='breezy-pdf-filename' content='report.v2.pdf'/>
+      `.trim()
+
+      assert.equal('report.v2.pdf', new Render(htmlString).filename())
     }
   }
 }
