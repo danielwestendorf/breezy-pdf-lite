@@ -77,6 +77,36 @@ module.exports = {
       td.verify(new this.Trigger(1))
     },
 
+    zeroTimer() {
+      this.htmlPdf.CompletionTrigger.Timer = this.Trigger
+
+      new this.CompletionTrigger({
+        timer: 0
+      }).build()
+
+      td.verify(new this.Trigger(0))
+    },
+
+    malformedTimer() {
+      this.htmlPdf.CompletionTrigger.Timer = this.Trigger
+
+      new this.CompletionTrigger({
+        timer: ' '
+      }).build()
+
+      td.verify(new this.Trigger(5000))
+    },
+
+    malformedNumericPrefixTimer() {
+      this.htmlPdf.CompletionTrigger.Timer = this.Trigger
+
+      new this.CompletionTrigger({
+        timer: '0oops'
+      }).build()
+
+      td.verify(new this.Trigger(5000))
+    },
+
     defaultTrigger() {
       this.htmlPdf.CompletionTrigger.Timer = this.Trigger
 
