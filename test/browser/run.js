@@ -196,6 +196,28 @@ async function run() {
       assertPdf(await post(fixture('element-event')), 'Element event completed', profile)
     })
 
+    await check('waits for a nested element to be inserted', async () => {
+      assertPdf(await post(fixture('nested-element')), 'Nested element inserted', profile)
+    })
+
+    await check('waits for a direct child to be inserted', async () => {
+      assertPdf(await post(fixture('direct-element')), 'Direct element inserted', profile)
+    })
+
+    await check('accepts an inline completion callback before page load', async () => {
+      assertPdf(await post(fixture('inline-callback')), 'Inline callback completed', profile)
+    })
+
+    await check('waits for a delayed completion callback', async () => {
+      assertPdf(await post(fixture('delayed-callback')), 'Delayed callback completed', profile)
+    })
+
+    await check('fails when a completion callback is never called', async () => {
+      const started = performance.now()
+      assert.strictEqual((await post(fixture('missing-callback'))).status, 500)
+      assert(performance.now() - started >= 400, 'Callback failed before its 500 ms timeout')
+    })
+
     await check('enforces the render deadline when completion never occurs', async () => {
       const response = await post(fixture('deadline'))
       assert.strictEqual(response.status, 504)

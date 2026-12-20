@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="breezy-pdf-element" content="body > #last-element">
+<meta name="breezy-pdf-timeout" content="3000">
+<script>
+  // Insert only after the renderer is observing changes to the document.
+  const observe = MutationObserver.prototype.observe
+  MutationObserver.prototype.observe = function(target, options) {
+    observe.call(this, target, options)
+    MutationObserver.prototype.observe = observe
+    setTimeout(() => {
+      const child = document.createElement('p')
+      child.id = 'last-element'
+      child.textContent = 'Direct element inserted'
+      document.body.appendChild(child)
+    }, 100)
+  }
+</script>
