@@ -26,7 +26,7 @@
     "eslint-plugin-standard": "^5.0.0",
     "nyc": "^15.1.0",
     "teenytest": "^6.0.5",
-    "testdouble": "^3.18.0"
+    "testdouble": "^4.0.0"
   },
   "scripts": {
     "test": "teenytest 'test/**/*-test.js' --helper test/helper.js",
